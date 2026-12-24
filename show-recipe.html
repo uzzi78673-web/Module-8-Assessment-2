@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Recipe Details</title>
+    <title>MyRecipeBook | Recipe Details</title>
     <link rel="stylesheet" href="style.css" />
     <link rel="stylesheet" href="fontAwesome/css/all.min.css" />
 </head>
@@ -12,7 +12,7 @@
         <a id="back-link" href="index.html" aria-label="Back">
             <i class="fas fa-chevron-left"></i>
         </a>
-        <img src="images/logo-text.png" alt="Recipe Book" />
+        <img src="images/logo-text.png" alt="MyRecipeBook" />
     </header>
 
     <main id="recipe">
@@ -121,6 +121,7 @@
                 `;
 
                 document.getElementById("recipe-details").innerHTML = output;
+                document.title = "MyRecipeBook | " + title;
             })
             .catch(function(err) {
                 console.error("Recipe detail fetch failed:", err);
