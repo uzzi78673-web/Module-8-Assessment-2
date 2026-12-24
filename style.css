@@ -7,9 +7,8 @@
 
 body {
     font-family: Arial, Helvetica, sans-serif;
-    background-color: #f4f4f4;
-    color: #222;
-    line-height: 1.5;
+    color: #111;
+    line-height: 1.35;
 }
 
 a {
@@ -23,25 +22,19 @@ img {
 }
 
 .status-msg {
-    background-color: #ffffff;
-    border-left: 4px solid #2196f3;
-    border-radius: 6px;
+    background-color: rgba(255, 255, 255, 0.92);
+    border: 3px solid #111;
     padding: 12px 16px;
-    font-size: 14px;
-    color: #333;
-    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+    font-size: 15px;
+    font-weight: bold;
+    color: #111;
+    text-align: center;
 }
 
-.page-title {
-    font-size: 24px;
-    margin-bottom: 16px;
-    color: #1a1a1a;
-}
-
-/* ========== HEADER ========== */
+/* ========== HEADER (list-recipes.html & show-recipe.html) ========== */
 .header {
     background-color: #2196f3;
-    height: 60px;
+    height: 58px;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -58,71 +51,100 @@ img {
     font-size: 22px;
 }
 
-.header .header-logo {
-    position: static;
-}
-
 .header img {
-    height: 40px;
+    height: 36px;
     width: auto;
 }
 
 /* ========== HOME PAGE (index.html) ========== */
 .body-home {
-    background-color: #e9eef3;
     min-height: 100vh;
+    background:
+        linear-gradient(rgba(0, 0, 0, 0.45), rgba(0, 0, 0, 0.55)),
+        url("images/bg-img.png") center / cover no-repeat fixed;
+    background-color: #2b1d14;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 32px 18px;
+}
+
+.home-logo {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 28px;
+}
+
+.home-logo img.logo-img {
+    height: 110px;
+    width: auto;
+}
+
+.home-logo img.logo-text {
+    height: 44px;
+    width: auto;
 }
 
 .home-main {
-    max-width: 600px;
-    margin: 30px auto;
-    padding: 0 16px;
+    width: 100%;
+    max-width: 520px;
 }
 
 .home-menu {
     display: flex;
     flex-direction: column;
-    gap: 14px;
+    gap: 16px;
 }
 
 .home-menu-item {
     display: block;
-    background-color: #ffffff;
-    border: 2px solid #1a1a1a;
-    border-radius: 6px;
+    border: 4px solid #ffffff;
     padding: 18px 20px;
     text-align: center;
-    font-size: 20px;
-    font-weight: bold;
-    transition: background-color 0.2s ease, transform 0.1s ease;
-}
-
-.home-menu-item p {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
+    color: #ffffff;
+    font-size: 24px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    background-color: rgba(0, 0, 0, 0.2);
+    transition: background-color 0.15s ease;
 }
 
 .home-menu-item:hover {
-    background-color: #dcebfa;
-    transform: translateY(-1px);
+    background-color: rgba(255, 255, 255, 0.16);
+}
+
+.home-menu-item p {
+    margin: 0;
+}
+
+.home-menu-item i {
+    display: none;
 }
 
 /* ========== LIST RECIPES PAGE (list-recipes.html) ========== */
 .body-meals {
     min-height: 100vh;
+    background-color: #f3f3f3;
+}
+
+.page-title {
+    display: none;
 }
 
 #meals {
-    max-width: 800px;
-    margin: 24px auto;
-    padding: 0 16px;
+    max-width: 760px;
+    margin: 14px auto 32px;
+    padding: 0 12px;
 }
 
 .meals-list {
     display: flex;
     flex-direction: column;
-    gap: 16px;
+    gap: 12px;
 }
 
 .meals-list-item {
@@ -130,70 +152,92 @@ img {
 }
 
 .meals-list-item-card {
-    background-color: #ffffff;
-    border-radius: 8px;
-    overflow: hidden;
+    background:
+        linear-gradient(rgba(255, 255, 255, 0.72), rgba(255, 255, 255, 0.72)),
+        url("images/wood-bg.jpg") center / cover no-repeat;
+    background-color: #e9e4dc;
+    border: 4px solid #141414;
+    padding: 14px 18px;
     display: flex;
     align-items: center;
-    gap: 16px;
-    padding: 12px;
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
-    transition: transform 0.15s ease;
-}
-
-.meals-list-item-card:hover {
-    transform: translateY(-2px);
+    justify-content: space-between;
+    gap: 14px;
 }
 
 .meals-list-item-card img {
-    width: 110px;
-    height: 90px;
-    object-fit: cover;
-    border-radius: 6px;
-    flex-shrink: 0;
+    display: none;
+}
+
+.meals-list-item-card > div {
+    flex: 1;
+    min-width: 0;
 }
 
 .meals-list-item-card h2 {
-    font-size: 18px;
-    margin-bottom: 6px;
-    display: flex;
-    align-items: center;
-    gap: 8px;
+    font-size: 22px;
+    font-weight: 800;
+    color: #141414;
+    margin-bottom: 4px;
+}
+
+.meals-list-item-card h2 i {
+    display: none;
 }
 
 .meals-list-item-card p {
-    font-size: 14px;
-    color: #555;
+    font-size: 16px;
+    font-style: italic;
+    color: #3a3a3a;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.meals-list-item-card::after {
+    content: "\f054";
+    font-family: "Font Awesome 5 Free";
+    font-weight: 900;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background-color: #141414;
+    color: #ffffff;
+    font-size: 13px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
 }
 
 /* ========== SHOW RECIPE PAGE (show-recipe.html) ========== */
 .body-recipes {
     min-height: 100vh;
+    background-color: #f3f3f3;
 }
 
 #recipe {
-    max-width: 800px;
-    margin: 24px auto;
-    padding: 0 16px 40px;
+    max-width: 760px;
+    margin: 18px auto 40px;
+    padding: 0 12px;
 }
 
 .recipe-details {
     background-color: #ffffff;
-    border-radius: 8px;
+    border: 4px solid #141414;
     overflow: hidden;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
 }
 
 .recipe-details-img img {
     width: 100%;
-    max-height: 360px;
+    max-height: 340px;
     object-fit: cover;
+    border-bottom: 4px solid #141414;
 }
 
 .recipe-details-img h1 {
     font-size: 26px;
     padding: 16px 20px;
-    border-bottom: 1px solid #eee;
+    border-bottom: 2px solid #141414;
 }
 
 .recipe-details-ingredients,
@@ -216,17 +260,4 @@ img {
 .recipe-details-ingredients li,
 .recipe-details-steps li {
     margin-bottom: 8px;
-}
-
-/* ========== RESPONSIVE ========== */
-@media (max-width: 600px) {
-    .meals-list-item-card {
-        flex-direction: column;
-        align-items: flex-start;
-    }
-
-    .meals-list-item-card img {
-        width: 100%;
-        height: 180px;
-    }
 }
