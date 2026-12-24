@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Recipe Book</title>
+    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="fontAwesome/css/all.min.css" />
+</head>
+<body class="body-home">
+    <header class="header">
+        <a href="index.html" class="header-logo" aria-label="Recipe Book Home">
+            <img src="images/logo-img.png" alt="Recipe Book" />
+        </a>
+    </header>
+
+    <main class="home-main">
+        <div id="categories" class="home-menu"></div>
+    </main>
+
+    <script>
+        fetch("https://mysite.itvarsity.org/api/recipe-book/get-categories/")
+            .then(function(response) {
+                return response.json();
+            })
+            .then(function(data) {
+                var output = "";
+
+                for (var i = 0; i < data.length; i++) {
+                    var category = data[i];
+                    var slug = typeof category === "string" ? category : (category.category || category.title || "");
+                    var label = typeof category === "string" ? category : (category.title || category.category || "");
+
+                    output += `
+                        <a href="list-recipes.html?category=${encodeURIComponent(slug)}" class="home-menu-item">
+                            <p>${label} <i class="fas fa-chevron-circle-right"></i></p>
+                        </a>
+                    `;
+                }
+
+                document.getElementById("categories").innerHTML = output;
+            })
+            .catch(function(err) {
+                document.getElementById("categories").innerHTML = "<p>Could not load categories.</p>";
+                console.error(err);
+            });
+    </script>
+</body>
+</html>
