@@ -15,34 +15,61 @@
     </header>
 
     <main class="home-main">
-        <div id="categories" class="home-menu"></div>
+        <div id="categories" class="home-menu">
+            <p class="status-msg">Loading categories...</p>
+        </div>
     </main>
 
     <script>
-        fetch("https://mysite.itvarsity.org/api/recipe-book/get-categories/")
+        var categoriesUrl = "https://mysite.itvarsity.org/api/recipe-book/get-categories/";
+        var fallbackCategories = ["Main Course", "Desserts", "Drinks", "Sides"];
+
+        function renderCategories(items) {
+            var output = "";
+
+            for (var i = 0; i < items.length; i++) {
+                var item = items[i];
+                var slug = typeof item === "string"
+                    ? item
+                    : (item.category || item.title || item.name || item.slug || "");
+                var label = typeof item === "string"
+                    ? item
+                    : (item.title || item.category || item.name || slug || "Category");
+
+                output += `
+                    <a href="list-recipes.html?category=${encodeURIComponent(slug)}" class="home-menu-item">
+                        <p>${label} <i class="fas fa-chevron-circle-right"></i></p>
+                    </a>
+                `;
+            }
+
+            document.getElementById("categories").innerHTML = output || "<p>No categories found.</p>";
+        }
+
+        fetch(categoriesUrl)
             .then(function(response) {
-                return response.json();
+                return response.text().then(function(text) {
+                    if (!response.ok) {
+                        throw new Error("HTTP " + response.status + ": " + text.slice(0, 120));
+                    }
+                    try {
+                        return JSON.parse(text);
+                    } catch (parseErr) {
+                        throw new Error("Invalid JSON from server: " + text.slice(0, 120));
+                    }
+                });
             })
             .then(function(data) {
-                var output = "";
-
-                for (var i = 0; i < data.length; i++) {
-                    var category = data[i];
-                    var slug = typeof category === "string" ? category : (category.category || category.title || "");
-                    var label = typeof category === "string" ? category : (category.title || category.category || "");
-
-                    output += `
-                        <a href="list-recipes.html?category=${encodeURIComponent(slug)}" class="home-menu-item">
-                            <p>${label} <i class="fas fa-chevron-circle-right"></i></p>
-                        </a>
-                    `;
-                }
-
-                document.getElementById("categories").innerHTML = output;
+                var list = Array.isArray(data) ? data : (data.categories || data.data || []);
+                renderCategories(list);
             })
             .catch(function(err) {
-                document.getElementById("categories").innerHTML = "<p>Could not load categories.</p>";
-                console.error(err);
+                console.error("Categories fetch failed:", err);
+                renderCategories(fallbackCategories);
+                document.getElementById("categories").insertAdjacentHTML(
+                    "afterbegin",
+                    `<p class="status-msg">Could not load live categories (${err.message}). Showing offline categories.</p>`
+                );
             });
     </script>
 </body>
