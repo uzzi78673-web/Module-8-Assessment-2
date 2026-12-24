@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Recipes</title>
+    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="fontAwesome/css/all.min.css" />
+</head>
+<body class="body-meals">
+    <header class="header">
+        <a href="index.html" aria-label="Back to Categories">
+            <i class="fas fa-chevron-left"></i>
+        </a>
+        <img src="images/logo-text.png" alt="Recipe Book" />
+    </header>
+
+    <main id="meals">
+        <div id="recipes-list" class="meals-list"></div>
+    </main>
+
+    <script>
+        var params = new URLSearchParams(window.location.search);
+        var category = params.get("category") || "";
+        var endpoint = "https://mysite.itvarsity.org/api/recipe-book/get-recipes/?category=" + encodeURIComponent(category);
+
+        fetch(endpoint)
+            .then(function(response) {
+                return response.json();
+            })
+            .then(function(data) {
+                var output = "";
+
+                for (var i = 0; i < data.length; i++) {
+                    var item = data[i];
+                    var id = item.id || item[0] || i;
+                    var title = item.title || item.name || item[1] || "Recipe";
+                    var desc = item.description || item[2] || "";
+                    var img = item.image || ("images/" + (item.thumb || "placeholder.jpg"));
+
+                    output += `
+                        <a href="show-recipe.html?id=${encodeURIComponent(id)}" class="meals-list-item">
+                            <div class="meals-list-item-card">
+                                <img src="${img}" alt="${title}" />
+                                <div>
+                                    <h2>${title} <i class="fas fa-chevron-circle-right"></i></h2>
+                                    <p>${desc}</p>
+                                </div>
+                            </div>
+                        </a>
+                    `;
+                }
+
+                document.getElementById("recipes-list").innerHTML = output;
+            })
+            .catch(function(err) {
+                document.getElementById("recipes-list").innerHTML = "<p>Could not load recipes.</p>";
+                console.error(err);
+            });
+    </script>
+</body>
+</html>
