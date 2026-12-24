@@ -31,7 +31,7 @@ img {
     text-align: center;
 }
 
-/* ========== HEADER (list-recipes.html & show-recipe.html) ========== */
+/* ========== HEADER ========== */
 .header {
     background-color: #2196f3;
     height: 58px;
@@ -56,7 +56,7 @@ img {
     width: auto;
 }
 
-/* ========== HOME PAGE (index.html) ========== */
+/* ========== HOME PAGE ========== */
 .body-home {
     min-height: 100vh;
     background:
