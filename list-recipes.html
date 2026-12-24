@@ -31,8 +31,17 @@
             document.getElementById("category-heading").textContent = category;
         }
 
-        function resolveImage(item) {
-            var raw = item.image || item.img || item.thumb || "";
+        function unwrapList(data, keys) {
+            if (Array.isArray(data)) return data;
+            if (data && typeof data === "object") {
+                for (var i = 0; i < keys.length; i++) {
+                    if (Array.isArray(data[keys[i]])) return data[keys[i]];
+                }
+            }
+            return [];
+        }
+
+        function resolveImage(raw) {
             if (!raw) return "images/placeholder.jpg";
             if (/^https?:\/\//i.test(raw) || raw.indexOf("images/") === 0) return raw;
             return "images/" + raw;
@@ -52,15 +61,19 @@
                 });
             })
             .then(function(data) {
-                var list = Array.isArray(data) ? data : (data.recipes || data.data || []);
+                console.log("Recipes API response:", data);
+                var recipes = unwrapList(data, ["recipes", "data", "results"]);
                 var output = "";
 
-                for (var i = 0; i < list.length; i++) {
-                    var item = list[i];
-                    var id = item.id || item.recipe_id || item[0] || i;
-                    var title = item.title || item.name || item[1] || "Recipe";
-                    var desc = item.description || item.summary || item[2] || "";
-                    var img = resolveImage(item);
+                for (var i = 0; i < recipes.length; i++) {
+                    var item = recipes[i];
+                    var isArrayItem = Array.isArray(item);
+
+                    var id = isArrayItem ? item[0] : (item.id ?? item.recipe_id ?? i);
+                    var title = isArrayItem ? item[1] : (item.title || item.name || "Recipe");
+                    var desc = isArrayItem ? item[2] : (item.description || item.summary || "");
+                    var rawImg = isArrayItem ? item[3] : (item.image || item.img || item.thumb || "");
+                    var img = resolveImage(rawImg);
 
                     output += `
                         <a href="show-recipe.html?id=${encodeURIComponent(id)}&category=${encodeURIComponent(category)}" class="meals-list-item">
@@ -76,7 +89,7 @@
                 }
 
                 document.getElementById("recipes-list").innerHTML =
-                    output || "<p class=\"status-msg\">No recipes found for this category.</p>";
+                    output || '<p class="status-msg">No recipes found for this category.</p>';
             })
             .catch(function(err) {
                 console.error("Recipes fetch failed:", err);
