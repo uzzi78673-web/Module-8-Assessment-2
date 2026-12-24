@@ -24,17 +24,28 @@
         var categoriesUrl = "https://mysite.itvarsity.org/api/recipe-book/get-categories/";
         var fallbackCategories = ["Main Course", "Desserts", "Drinks", "Sides"];
 
+        function unwrapList(data, keys) {
+            if (Array.isArray(data)) return data;
+            if (data && typeof data === "object") {
+                for (var i = 0; i < keys.length; i++) {
+                    if (Array.isArray(data[keys[i]])) return data[keys[i]];
+                }
+            }
+            return [];
+        }
+
         function renderCategories(items) {
             var output = "";
 
             for (var i = 0; i < items.length; i++) {
                 var item = items[i];
+                var isArrayItem = Array.isArray(item);
                 var slug = typeof item === "string"
                     ? item
-                    : (item.category || item.title || item.name || item.slug || "");
+                    : (isArrayItem ? (item[0] || "") : (item.category || item.title || item.name || item.slug || ""));
                 var label = typeof item === "string"
                     ? item
-                    : (item.title || item.category || item.name || slug || "Category");
+                    : (isArrayItem ? (item[1] || item[0] || "Category") : (item.title || item.category || item.name || slug || "Category"));
 
                 output += `
                     <a href="list-recipes.html?category=${encodeURIComponent(slug)}" class="home-menu-item">
@@ -43,7 +54,8 @@
                 `;
             }
 
-            document.getElementById("categories").innerHTML = output || "<p class=\"status-msg\">No categories found.</p>";
+            document.getElementById("categories").innerHTML =
+                output || '<p class="status-msg">No categories found.</p>';
         }
 
         fetch(categoriesUrl)
@@ -60,8 +72,8 @@
                 });
             })
             .then(function(data) {
-                var list = Array.isArray(data) ? data : (data.categories || data.data || []);
-                renderCategories(list);
+                console.log("Categories API response:", data);
+                renderCategories(unwrapList(data, ["categories", "data", "results"]));
             })
             .catch(function(err) {
                 console.error("Categories fetch failed:", err);
