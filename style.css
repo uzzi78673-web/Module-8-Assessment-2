@@ -60,9 +60,9 @@ img {
 .body-home {
     min-height: 100vh;
     background:
-        linear-gradient(rgba(0, 0, 0, 0.45), rgba(0, 0, 0, 0.55)),
+        linear-gradient(rgba(0, 0, 0, 0.25), rgba(0, 0, 0, 0.35)),
         url("images/bg-img.png") center / cover no-repeat fixed;
-    background-color: #2b1d14;
+    background-color: #3a2314;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -97,10 +97,12 @@ img {
     display: flex;
     flex-direction: column;
     gap: 16px;
+    width: 100%;
 }
 
 .home-menu-item {
     display: block;
+    width: 100%;
     border: 4px solid #ffffff;
     padding: 18px 20px;
     text-align: center;
@@ -149,6 +151,7 @@ img {
 
 .meals-list-item {
     display: block;
+    width: 100%;
 }
 
 .meals-list-item-card {
