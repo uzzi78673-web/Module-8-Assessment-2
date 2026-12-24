@@ -43,7 +43,7 @@
                 `;
             }
 
-            document.getElementById("categories").innerHTML = output || "<p>No categories found.</p>";
+            document.getElementById("categories").innerHTML = output || "<p class=\"status-msg\">No categories found.</p>";
         }
 
         fetch(categoriesUrl)
