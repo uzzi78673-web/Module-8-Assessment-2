@@ -60,7 +60,7 @@ img {
 .body-home {
     min-height: 100vh;
     background:
-        linear-gradient(rgba(0, 0, 0, 0.25), rgba(0, 0, 0, 0.35)),
+        linear-gradient(rgba(0, 0, 0, 0.16), rgba(0, 0, 0, 0.28)),
         url("images/bg-img.png") center / cover no-repeat fixed;
     background-color: #3a2314;
     display: flex;
