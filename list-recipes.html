@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Recipes</title>
+    <title>MyRecipeBook | Recipes</title>
     <link rel="stylesheet" href="style.css" />
     <link rel="stylesheet" href="fontAwesome/css/all.min.css" />
 </head>
@@ -12,7 +12,7 @@
         <a href="index.html" aria-label="Back to Categories">
             <i class="fas fa-chevron-left"></i>
         </a>
-        <img src="images/logo-text.png" alt="Recipe Book" />
+        <img src="images/logo-text.png" alt="MyRecipeBook" />
     </header>
 
     <main id="meals">
@@ -29,6 +29,7 @@
 
         if (category) {
             document.getElementById("category-heading").textContent = category;
+            document.title = "MyRecipeBook | " + category;
         }
 
         function unwrapList(data, keys) {
@@ -39,12 +40,6 @@
                 }
             }
             return [];
-        }
-
-        function resolveImage(raw) {
-            if (!raw) return "images/placeholder.jpg";
-            if (/^https?:\/\//i.test(raw) || raw.indexOf("images/") === 0) return raw;
-            return "images/" + raw;
         }
 
         fetch(endpoint)
@@ -72,15 +67,12 @@
                     var id = isArrayItem ? item[0] : (item.id ?? item.recipe_id ?? i);
                     var title = isArrayItem ? item[1] : (item.title || item.name || "Recipe");
                     var desc = isArrayItem ? item[2] : (item.description || item.summary || "");
-                    var rawImg = isArrayItem ? item[3] : (item.image || item.img || item.thumb || "");
-                    var img = resolveImage(rawImg);
 
                     output += `
                         <a href="show-recipe.html?id=${encodeURIComponent(id)}&category=${encodeURIComponent(category)}" class="meals-list-item">
                             <div class="meals-list-item-card">
-                                <img src="${img}" alt="${title}" onerror="this.src='images/placeholder.jpg'" />
                                 <div>
-                                    <h2>${title} <i class="fas fa-chevron-circle-right"></i></h2>
+                                    <h2>${title}</h2>
                                     <p>${desc}</p>
                                 </div>
                             </div>
