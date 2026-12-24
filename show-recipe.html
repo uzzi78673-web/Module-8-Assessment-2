@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Recipe Details</title>
+    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="fontAwesome/css/all.min.css" />
+</head>
+<body class="body-recipes">
+    <header class="header">
+        <a href="javascript:history.back()" aria-label="Back">
+            <i class="fas fa-chevron-left"></i>
+        </a>
+        <img src="images/logo-text.png" alt="Recipe Book" />
+    </header>
+
+    <main id="recipe">
+        <div id="recipe-details" class="recipe-details"></div>
+    </main>
+
+    <script>
+        var params = new URLSearchParams(window.location.search);
+        var id = params.get("id") || "";
+        var endpoint = "https://mysite.itvarsity.org/api/recipe-book/get-recipes/?id=" + encodeURIComponent(id);
+
+        fetch(endpoint)
+            .then(function(response) {
+                return response.json();
+            })
+            .then(function(data) {
+                var recipe = Array.isArray(data) ? data[0] : data;
+                if (!recipe) {
+                    document.getElementById("recipe-details").innerHTML = "<p>Recipe not found.</p>";
+                    return;
+                }
+
+                var title = recipe.title || recipe.name || "Recipe";
+                var img = recipe.image || "images/placeholder.jpg";
+                var ingredients = Array.isArray(recipe.ingredients)
+                    ? recipe.ingredients.map(function(ing) { return "<li>" + ing + "</li>"; }).join("")
+                    : "<p>" + (recipe.ingredients || "") + "</p>";
+                var instructions = Array.isArray(recipe.instructions)
+                    ? recipe.instructions.map(function(step) { return "<li>" + step + "</li>"; }).join("")
+                    : "<p>" + (recipe.instructions || "") + "</p>";
+
+                var output = `
+                    <div class="recipe-details-img">
+                        <img src="${img}" alt="${title}" />
+                        <h1>${title}</h1>
+                    </div>
+                    <section class="recipe-details-ingredients">
+                        <h2>Ingredients</h2>
+                        ${Array.isArray(recipe.ingredients) ? "<ul>" + ingredients + "</ul>" : ingredients}
+                    </section>
+                    <section class="recipe-details-steps">
+                        <h2>Method</h2>
+                        ${Array.isArray(recipe.instructions) ? "<ol>" + instructions + "</ol>" : instructions}
+                    </section>
+                `;
+
+                document.getElementById("recipe-details").innerHTML = output;
+            })
+            .catch(function(err) {
+                document.getElementById("recipe-details").innerHTML = "<p>Could not load recipe details.</p>";
+                console.error(err);
+            });
+    </script>
+</body>
+</html>
