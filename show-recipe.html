@@ -85,7 +85,7 @@
                     });
                 })
                 .then(function(data) {
-                    console.log("Recipe detail API response:", data);
+                    console.log("Recipe from server:", data);
                     var list = unwrapList(data, ["recipes", "data", "results"]);
                     var recipe = list.find(function(entry) {
                         if (!entry) return false;
@@ -128,9 +128,9 @@
                     document.title = "MyRecipeBook | " + title;
                 })
                 .catch(function(err) {
-                    console.error("Recipe detail fetch failed:", err);
+                    console.error("Failed to fetch recipe:", err);
                     document.getElementById("recipe-details").innerHTML =
-                        `<p class="status-msg">Could not load recipe details (${err.message}).</p>`;
+                        `<p class="status-msg">Could not load recipe (${err.message}).</p>`;
                 });
         }
     </script>
