@@ -29,6 +29,10 @@
                 for (var i = 0; i < keys.length; i++) {
                     if (Array.isArray(data[keys[i]])) return data[keys[i]];
                 }
+                var vals = Object.values(data);
+                for (var j = 0; j < vals.length; j++) {
+                    if (Array.isArray(vals[j])) return vals[j];
+                }
             }
             return [];
         }
