@@ -27,6 +27,14 @@
         var category = params.get("category") || "";
         var endpoint = "https://mysite.itvarsity.org/api/recipe-book/get-recipes/?category=" + encodeURIComponent(category);
 
+        function escapeHtml(value) {
+            return String(value ?? "")
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;");
+        }
+
         if (category) {
             document.getElementById("category-heading").textContent = category;
             document.title = "MyRecipeBook | " + category;
@@ -76,8 +84,8 @@
                         <a href="show-recipe.html?id=${encodeURIComponent(id)}&category=${encodeURIComponent(category)}" class="meals-list-item">
                             <div class="meals-list-item-card">
                                 <div>
-                                    <h2>${title}</h2>
-                                    <p>${desc}</p>
+                                    <h2>${escapeHtml(title)}</h2>
+                                    <p>${escapeHtml(desc)}</p>
                                 </div>
                             </div>
                         </a>
@@ -85,12 +93,12 @@
                 }
 
                 document.getElementById("recipes-list").innerHTML =
-                    output || '<p class="status-msg">No recipes found for category: "' + (category || "(none)") + '".</p>';
+                    output || '<p class="status-msg">No recipes found for category: "' + escapeHtml(category || "(none)") + '".</p>';
             })
             .catch(function(err) {
                 console.error("Recipes fetch failed:", err);
                 document.getElementById("recipes-list").innerHTML =
-                    `<p class="status-msg">Could not load recipes (${err.message}).</p>`;
+                    `<p class="status-msg">Could not load recipes (${escapeHtml(err.message)}).</p>`;
             });
     </script>
 </body>
