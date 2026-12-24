@@ -23,6 +23,14 @@
         var categoriesUrl = "https://mysite.itvarsity.org/api/recipe-book/get-categories/";
         var fallbackCategories = ["Main Courses", "Drinks", "Desserts"];
 
+        function escapeHtml(value) {
+            return String(value ?? "")
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;");
+        }
+
         function unwrapList(data, keys) {
             if (Array.isArray(data)) return data;
             if (data && typeof data === "object") {
@@ -52,7 +60,7 @@
 
                 output += `
                     <a href="list-recipes.html?category=${encodeURIComponent(slug)}" class="home-menu-item">
-                        <p>${label}</p>
+                        <p>${escapeHtml(label)}</p>
                     </a>
                 `;
             }
