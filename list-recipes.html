@@ -75,7 +75,8 @@
                     `;
                 }
 
-                document.getElementById("recipes-list").innerHTML = output || "<p class=\"status-msg\">No recipes found for this category.</p>";
+                document.getElementById("recipes-list").innerHTML =
+                    output || "<p class=\"status-msg\">No recipes found for this category.</p>";
             })
             .catch(function(err) {
                 console.error("Recipes fetch failed:", err);
