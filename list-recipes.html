@@ -16,7 +16,10 @@
     </header>
 
     <main id="meals">
-        <div id="recipes-list" class="meals-list"></div>
+        <h1 id="category-heading" class="page-title">Recipes</h1>
+        <div id="recipes-list" class="meals-list">
+            <p class="status-msg">Loading recipes...</p>
+        </div>
     </main>
 
     <script>
@@ -24,24 +27,45 @@
         var category = params.get("category") || "";
         var endpoint = "https://mysite.itvarsity.org/api/recipe-book/get-recipes/?category=" + encodeURIComponent(category);
 
+        if (category) {
+            document.getElementById("category-heading").textContent = category;
+        }
+
+        function resolveImage(item) {
+            var raw = item.image || item.img || item.thumb || "";
+            if (!raw) return "images/placeholder.jpg";
+            if (/^https?:\/\//i.test(raw) || raw.indexOf("images/") === 0) return raw;
+            return "images/" + raw;
+        }
+
         fetch(endpoint)
             .then(function(response) {
-                return response.json();
+                return response.text().then(function(text) {
+                    if (!response.ok) {
+                        throw new Error("HTTP " + response.status + ": " + text.slice(0, 120));
+                    }
+                    try {
+                        return JSON.parse(text);
+                    } catch (parseErr) {
+                        throw new Error("Invalid JSON from server: " + text.slice(0, 120));
+                    }
+                });
             })
             .then(function(data) {
+                var list = Array.isArray(data) ? data : (data.recipes || data.data || []);
                 var output = "";
 
-                for (var i = 0; i < data.length; i++) {
-                    var item = data[i];
-                    var id = item.id || item[0] || i;
+                for (var i = 0; i < list.length; i++) {
+                    var item = list[i];
+                    var id = item.id || item.recipe_id || item[0] || i;
                     var title = item.title || item.name || item[1] || "Recipe";
-                    var desc = item.description || item[2] || "";
-                    var img = item.image || ("images/" + (item.thumb || "placeholder.jpg"));
+                    var desc = item.description || item.summary || item[2] || "";
+                    var img = resolveImage(item);
 
                     output += `
-                        <a href="show-recipe.html?id=${encodeURIComponent(id)}" class="meals-list-item">
+                        <a href="show-recipe.html?id=${encodeURIComponent(id)}&category=${encodeURIComponent(category)}" class="meals-list-item">
                             <div class="meals-list-item-card">
-                                <img src="${img}" alt="${title}" />
+                                <img src="${img}" alt="${title}" onerror="this.src='images/placeholder.jpg'" />
                                 <div>
                                     <h2>${title} <i class="fas fa-chevron-circle-right"></i></h2>
                                     <p>${desc}</p>
@@ -51,11 +75,12 @@
                     `;
                 }
 
-                document.getElementById("recipes-list").innerHTML = output;
+                document.getElementById("recipes-list").innerHTML = output || "<p class=\"status-msg\">No recipes found for this category.</p>";
             })
             .catch(function(err) {
-                document.getElementById("recipes-list").innerHTML = "<p>Could not load recipes.</p>";
-                console.error(err);
+                console.error("Recipes fetch failed:", err);
+                document.getElementById("recipes-list").innerHTML =
+                    `<p class="status-msg">Could not load recipes (${err.message}).</p>`;
             });
     </script>
 </body>
