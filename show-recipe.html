@@ -33,8 +33,18 @@
 
         var endpoint = "https://mysite.itvarsity.org/api/recipe-book/get-recipes/?id=" + encodeURIComponent(id);
 
-        function resolveImage(recipe) {
-            var raw = recipe.image || recipe.img || recipe.thumb || "";
+        function unwrapList(data, keys) {
+            if (Array.isArray(data)) return data;
+            if (data && typeof data === "object") {
+                for (var i = 0; i < keys.length; i++) {
+                    if (Array.isArray(data[keys[i]])) return data[keys[i]];
+                }
+                return [data];
+            }
+            return [];
+        }
+
+        function resolveImage(raw) {
             if (!raw) return "images/placeholder.jpg";
             if (/^https?:\/\//i.test(raw) || raw.indexOf("images/") === 0) return raw;
             return "images/" + raw;
@@ -71,21 +81,29 @@
                 });
             })
             .then(function(data) {
-                var list = Array.isArray(data) ? data : (data.recipes || data.data || [data]);
+                console.log("Recipe detail API response:", data);
+                var list = unwrapList(data, ["recipes", "data", "results"]);
                 var recipe = list.find(function(entry) {
-                    return entry && String(entry.id || entry.recipe_id || "") === String(id);
+                    if (!entry) return false;
+                    var entryId = Array.isArray(entry) ? entry[0] : (entry.id ?? entry.recipe_id ?? "");
+                    return String(entryId) === String(id);
                 }) || list[0];
 
                 if (!recipe) {
                     document.getElementById("recipe-details").innerHTML =
-                        "<p class=\"status-msg\">Recipe not found.</p>";
+                        '<p class="status-msg">Recipe not found.</p>';
                     return;
                 }
 
-                var title = recipe.title || recipe.name || "Recipe";
-                var img = resolveImage(recipe);
-                var ingredientsHtml = renderListOrText(recipe.ingredients, false);
-                var instructionsHtml = renderListOrText(recipe.instructions || recipe.steps || recipe.method, true);
+                var isArrayItem = Array.isArray(recipe);
+                var title = isArrayItem ? recipe[1] : (recipe.title || recipe.name || "Recipe");
+                var rawImg = isArrayItem ? recipe[3] : (recipe.image || recipe.img || recipe.thumb || "");
+                var img = resolveImage(rawImg);
+                var rawIngredients = isArrayItem ? recipe[4] : recipe.ingredients;
+                var rawInstructions = isArrayItem ? recipe[5] : (recipe.instructions || recipe.steps || recipe.method);
+
+                var ingredientsHtml = renderListOrText(rawIngredients, false);
+                var instructionsHtml = renderListOrText(rawInstructions, true);
 
                 var output = `
                     <div class="recipe-details-img">
