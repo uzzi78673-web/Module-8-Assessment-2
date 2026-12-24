@@ -23,15 +23,13 @@
 
     <script>
         var params = new URLSearchParams(window.location.search);
-        var id = params.get("id") || "";
+        var id = (params.get("id") || "").trim();
         var category = params.get("category") || "";
         var backLink = document.getElementById("back-link");
 
         if (category) {
             backLink.href = "list-recipes.html?category=" + encodeURIComponent(category);
         }
-
-        var endpoint = "https://mysite.itvarsity.org/api/recipe-book/get-recipes/?id=" + encodeURIComponent(id);
 
         function unwrapList(data, keys) {
             if (Array.isArray(data)) return data;
@@ -67,67 +65,74 @@
             return "<p>Not provided.</p>";
         }
 
-        fetch(endpoint)
-            .then(function(response) {
-                return response.text().then(function(text) {
-                    if (!response.ok) {
-                        throw new Error("HTTP " + response.status + ": " + text.slice(0, 120));
-                    }
-                    try {
-                        return JSON.parse(text);
-                    } catch (parseErr) {
-                        throw new Error("Invalid JSON from server: " + text.slice(0, 120));
-                    }
-                });
-            })
-            .then(function(data) {
-                console.log("Recipe detail API response:", data);
-                var list = unwrapList(data, ["recipes", "data", "results"]);
-                var recipe = list.find(function(entry) {
-                    if (!entry) return false;
-                    var entryId = Array.isArray(entry) ? entry[0] : (entry.id ?? entry.recipe_id ?? "");
-                    return String(entryId) === String(id);
-                }) || list[0];
+        if (!id) {
+            document.getElementById("recipe-details").innerHTML =
+                '<p class="status-msg">No recipe ID was provided in the URL.</p>';
+        } else {
+            var endpoint = "https://mysite.itvarsity.org/api/recipe-book/get-recipes/?id=" + encodeURIComponent(id);
 
-                if (!recipe) {
+            fetch(endpoint)
+                .then(function(response) {
+                    return response.text().then(function(text) {
+                        if (!response.ok) {
+                            throw new Error("HTTP " + response.status + ": " + text.slice(0, 120));
+                        }
+                        try {
+                            return JSON.parse(text);
+                        } catch (parseErr) {
+                            throw new Error("Invalid JSON from server: " + text.slice(0, 120));
+                        }
+                    });
+                })
+                .then(function(data) {
+                    console.log("Recipe detail API response:", data);
+                    var list = unwrapList(data, ["recipes", "data", "results"]);
+                    var recipe = list.find(function(entry) {
+                        if (!entry) return false;
+                        var entryId = Array.isArray(entry) ? entry[0] : (entry.id ?? entry.recipe_id ?? "");
+                        return String(entryId) === String(id);
+                    }) || list[0];
+
+                    if (!recipe) {
+                        document.getElementById("recipe-details").innerHTML =
+                            '<p class="status-msg">Recipe not found.</p>';
+                        return;
+                    }
+
+                    var isArrayItem = Array.isArray(recipe);
+                    var title = isArrayItem ? recipe[1] : (recipe.title || recipe.name || "Recipe");
+                    var rawImg = isArrayItem ? recipe[3] : (recipe.image || recipe.img || recipe.thumb || "");
+                    var img = resolveImage(rawImg);
+                    var rawIngredients = isArrayItem ? recipe[4] : recipe.ingredients;
+                    var rawInstructions = isArrayItem ? recipe[5] : (recipe.instructions || recipe.steps || recipe.method);
+
+                    var ingredientsHtml = renderListOrText(rawIngredients, false);
+                    var instructionsHtml = renderListOrText(rawInstructions, true);
+
+                    var output = `
+                        <div class="recipe-details-img">
+                            <img src="${img}" alt="${title}" onerror="this.src='images/placeholder.jpg'" />
+                            <h1>${title}</h1>
+                        </div>
+                        <section class="recipe-details-ingredients">
+                            <h2>Ingredients</h2>
+                            ${ingredientsHtml}
+                        </section>
+                        <section class="recipe-details-steps">
+                            <h2>Method</h2>
+                            ${instructionsHtml}
+                        </section>
+                    `;
+
+                    document.getElementById("recipe-details").innerHTML = output;
+                    document.title = "MyRecipeBook | " + title;
+                })
+                .catch(function(err) {
+                    console.error("Recipe detail fetch failed:", err);
                     document.getElementById("recipe-details").innerHTML =
-                        '<p class="status-msg">Recipe not found.</p>';
-                    return;
-                }
-
-                var isArrayItem = Array.isArray(recipe);
-                var title = isArrayItem ? recipe[1] : (recipe.title || recipe.name || "Recipe");
-                var rawImg = isArrayItem ? recipe[3] : (recipe.image || recipe.img || recipe.thumb || "");
-                var img = resolveImage(rawImg);
-                var rawIngredients = isArrayItem ? recipe[4] : recipe.ingredients;
-                var rawInstructions = isArrayItem ? recipe[5] : (recipe.instructions || recipe.steps || recipe.method);
-
-                var ingredientsHtml = renderListOrText(rawIngredients, false);
-                var instructionsHtml = renderListOrText(rawInstructions, true);
-
-                var output = `
-                    <div class="recipe-details-img">
-                        <img src="${img}" alt="${title}" onerror="this.src='images/placeholder.jpg'" />
-                        <h1>${title}</h1>
-                    </div>
-                    <section class="recipe-details-ingredients">
-                        <h2>Ingredients</h2>
-                        ${ingredientsHtml}
-                    </section>
-                    <section class="recipe-details-steps">
-                        <h2>Method</h2>
-                        ${instructionsHtml}
-                    </section>
-                `;
-
-                document.getElementById("recipe-details").innerHTML = output;
-                document.title = "MyRecipeBook | " + title;
-            })
-            .catch(function(err) {
-                console.error("Recipe detail fetch failed:", err);
-                document.getElementById("recipe-details").innerHTML =
-                    `<p class="status-msg">Could not load recipe details (${err.message}).</p>`;
-            });
+                        `<p class="status-msg">Could not load recipe details (${err.message}).</p>`;
+                });
+        }
     </script>
 </body>
 </html>
