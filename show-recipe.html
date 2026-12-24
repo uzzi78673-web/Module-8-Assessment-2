@@ -38,6 +38,10 @@
                 for (var i = 0; i < keys.length; i++) {
                     if (Array.isArray(data[keys[i]])) return data[keys[i]];
                 }
+                var vals = Object.values(data);
+                for (var j = 0; j < vals.length; j++) {
+                    if (Array.isArray(vals[j])) return vals[j];
+                }
                 return [data];
             }
             return [];
@@ -89,7 +93,7 @@
                 })
                 .then(function(data) {
                     console.log("Recipe from server:", data);
-                    var list = unwrapList(data, ["recipes", "data", "results"]);
+                    var list = unwrapList(data, ["recipes", "meals", "items", "data", "results"]);
                     var recipe = list.find(function(entry) {
                         if (!entry) return false;
                         var entryId = Array.isArray(entry) ? entry[0] : (entry.id ?? entry.recipe_id ?? "");
